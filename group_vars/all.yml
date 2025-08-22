@@ -1,0 +1,10 @@
+---
+# LEMP stack variables
+
+php_version: "8.1"
+mysql_root_password: "StrongPass123"
+db_name: "myapp_db"
+db_user: "myapp_user"
+db_password: "MyAppPass123"
+domain_name: "myapp.local"
+ansible_python_interpreter: /usr/bin/python3
