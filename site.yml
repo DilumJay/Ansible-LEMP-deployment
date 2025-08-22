@@ -1,0 +1,71 @@
+---
+- name: Deploy LEMP stack on target server
+  hosts: all
+  become: yes
+  vars_files:
+    - ../group_vars/all.yml
+
+  tasks:
+
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+
+    - name: Install basic packages
+      apt:
+        name:
+          - curl
+          - unzip
+          - software-properties-common
+        state: present
+
+    - name: Install Nginx
+      apt:
+        name: nginx
+        state: present
+
+    - name: Ensure Nginx is running
+      service:
+        name: nginx
+        state: started
+        enabled: yes
+
+    - name: Install PHP and PHP-FPM
+      apt:
+        name:
+          - "php{{ php_version }}"
+          - "php{{ php_version }}-fpm"
+          - "php{{ php_version }}-mysql"
+        state: present
+
+    - name: Install MariaDB
+      apt:
+        name: mariadb-server
+        state: present
+
+    - name: Ensure MariaDB is running
+      service:
+        name: mariadb
+        state: started
+        enabled: yes
+
+
+    - name: Ensure database is present
+      mysql_db:
+        name: mydb
+        state: present
+        login_unix_socket: /var/run/mysqld/mysqld.sock
+      become: true
+
+    - name: Create application DB user with privileges
+      mysql_user:
+        name: myuser
+        password: mypassword
+        priv: 'mydb.*:ALL'
+        host: "%"
+        state: present
+        login_unix_socket: /var/run/mysqld/mysqld.sock
+      become: true
+        
+
+
